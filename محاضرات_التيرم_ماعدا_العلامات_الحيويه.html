@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination System - by Mohamed Salah</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-light: #dbeafe;
+            --primary-dark: #1e40af;
+            --success-color: #10b981;
+            --success-light: #d1fae5;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --warning-light: #fef3c7;
+            --highlight-color: #fef08a;
+            --explanation-bg: #FFF9E6;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --radius: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Cairo', sans-serif;
+            background-color: var(--gray-100);
+            color: var(--gray-800);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            width: 100%;
+        }
+
+        header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            padding: 1.5rem 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--gray-600);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .heart {
+            color: var(--danger-color);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem 0;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home Page Styles */
+        .lecture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .lecture-card {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .lecture-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-color);
+        }
+
+        .lecture-card h3 {
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .lecture-card p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        /* Exam Page Styles */
+        .exam-header {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .exam-title {
+            color: var(--primary-dark);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            background-color: var(--primary-light);
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .timer.warning {
+            color: var(--warning-color);
+            background-color: var(--warning-light);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background-color: var(--gray-200);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            transition: width 1s linear;
+        }
+
+        .questions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .question-card {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .choice {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--gray-200);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .choice:hover {
+            background-color: var(--gray-100);
+        }
+
+        .choice input {
+            margin-right: 0.75rem;
+        }
+
+        .difficulty-easy {
+            color: var(--success-color);
+            font-weight: 500;
+        }
+
+        .difficulty-medium {
+            color: var(--warning-color);
+            font-weight: 500;
+        }
+
+        .difficulty-hard {
+            color: var(--danger-color);
+            font-weight: 500;
+        }
+
+        .exam-actions {
+            position: sticky;
+            bottom: 0;
+            background-color: white;
+            padding: 1rem 0;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--gray-300);
+        }
+
+        /* Results Page Styles */
+        .results-header {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 1rem 0;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            color: var(--gray-700);
+            margin-bottom: 1.5rem;
+        }
+
+        .result-question {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .result-question-text {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .keyword {
+            background-color: var(--highlight-color);
+            padding: 0.1rem 0.3rem;
+            border-radius: 0.25rem;
+        }
+
+        .result-choices {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-choice {
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--gray-200);
+        }
+
+        .result-choice.correct {
+            background-color: var(--success-light);
+            border-color: var(--success-color);
+        }
+
+        .result-choice.incorrect {
+            border: 2px solid var(--danger-color);
+        }
+
+        .explanation {
+            background-color: var(--explanation-bg);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-top: 1rem;
+            direction: rtl;
+            text-align: right;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        footer {
+            background-color: white;
+            box-shadow: 0 -1px 3px 0 rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+            text-align: center;
+            color: var(--gray-600);
+            margin-top: auto;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .lecture-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timer {
+                font-size: 1.2rem;
+            }
+
+            .score {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Examination System - by Mohamed Salah</h1>
+            <div class="subtitle">
+                صلّ على النبي ﷺ <span class="heart">❤️</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Home Page -->
+        <div id="homePage" class="page active">
+            <div class="lecture-grid" id="lectureGrid">
+                <!-- Lecture cards will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Exam Page -->
+        <div id="examPage" class="page">
+            <div class="exam-header">
+                <h2 class="exam-title" id="examTitle"></h2>
+                <div class="subtitle">
+                    صلّ على النبي ﷺ <span class="heart">❤️</span>
+                </div>
+                <div class="timer-container">
+                    <div>Time Remaining:</div>
+                    <div class="timer" id="timer">15:00</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+            </div>
+
+            <div class="questions-container" id="questionsContainer">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+
+            <div class="exam-actions">
+                <button class="btn btn-secondary" id="backToHomeBtn">Back to Main Menu</button>
+                <button class="btn btn-primary" id="finishExamBtn">Finish Exam</button>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="resultsPage" class="page">
+            <div class="results-header">
+                <h2 class="exam-title" id="resultsTitle"></h2>
+                <div class="subtitle">
+                    صلّ على النبي ﷺ <span class="heart">❤️</span>
+                </div>
+                <div class="score" id="scoreDisplay"></div>
+                <div class="message" id="messageDisplay"></div>
+            </div>
+
+            <div id="resultsContainer">
+                <!-- Results will be dynamically inserted here -->
+            </div>
+
+            <div class="exam-actions">
+                <button class="btn btn-secondary" id="retakeExamBtn">🔁 Retake Exam</button>
+                <button class="btn btn-primary" id="backToHomeFromResultsBtn">🏠 Back to Main Menu</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            Developed by Mohamed Salah
+        </div>
+    </footer>
+
+    <script>
+        // Exam data from Phase A
+        const examData = {
+            "lecture1": {
+                "title": "Health and Illness",
+                "questions": [
+                    {
+                        "id": 1,
+                        "level": "easy",
+                        "question": "According to the World Health Organization, health is defined as:",
+                        "choices": [
+                            "A) The absence of disease or infirmity",
+                            "B) A state of complete physical, mental, and social well-being",
+                            "C) Being free from symptoms of disease and pain",
+                            "D) The ability to be active and do what one wants"
+                        ],
+                        "correct": 1,
+                        "keywords": ["health", "definition", "WHO", "well-being"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... منظمة الصحة العالمية (WHO) عرفت الصحة بأنها حالة من الرفاهية الكاملة جسدياً وعقلياً واجتماعياً، وليست مجرد غياب المرض أو العجز. الخيار A غير صحيح لأنه يركز فقط على غياب المرض، والخيار C و D يمثلان جوانب من الصحة لكنها ليست التعريف الكامل."
+                    },
+                    {
+                        "id": 2,
+                        "level": "easy",
+                        "question": "According to Nightingale, health is defined as:",
+                        "choices": [
+                            "A) A state of being well and using every power to the fullest extent",
+                            "B) A state of complete physical, mental, and social well-being",
+                            "C) A dynamic state of being where developmental potential is realized",
+                            "D) Experience expressed in terms of wellness and illness"
+                        ],
+                        "correct": 0,
+                        "keywords": ["Nightingale", "health", "definition", "power"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... نايتنجيل عرفت الصحة بأنها حالة من الرفاهية واستخدام كل قوة يمتلكها الفرد إلى أقصى حد ممكن. هذا التعريف يركز على استخدام القدرات الكاملة للفرد. الخيارات الأخرى تمثل تعريفات أخرى للصحة من مصادر مختلفة وليست تعريف نايتنجيل."
+                    },
+                    {
+                        "id": 3,
+                        "level": "easy",
+                        "question": "Which of the following is NOT a dimension of wellness mentioned in the lecture?",
+                        "choices": [
+                            "A) Physical",
+                            "B) Emotional",
+                            "C) Financial",
+                            "D) Social"
+                        ],
+                        "correct": 2,
+                        "keywords": ["wellness", "dimensions", "physical", "emotional", "social"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... في المحاضرة، تم ذكر 7 أبعاد للرفاهية: الجسدية، الاجتماعية، العاطفية، العقلية، الروحانية، المهنية، والبيئية. البعد المالي لم يذكر كأحد أبعاد الرفاهية في المحاضرة، لذا هو الإجابة الصحيحة."
+                    },
+                    {
+                        "id": 4,
+                        "level": "easy",
+                        "question": "Wellness is described as:",
+                        "choices": [
+                            "A) A static state that doesn't change",
+                            "B) A dynamic process that is ever-changing",
+                            "C) The opposite of illness",
+                            "D) Only present when there is no disease"
+                        ],
+                        "correct": 1,
+                        "keywords": ["wellness", "dynamic", "process", "changing"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... الرفاهية (wellness) هي عملية ديناميكية تتغير باستمرار. الشخص السليم عادة لديه بعض درجة من المرض، والمريض عادة لديه بعض درجة من الرفاهية. الخيار A غير صحيح لأن الرفاهية ليست حالة ثابتة، والخيار C و D غير صحيحة لأن الرفاهية والمرض يمكن أن يوجدا معاً."
+                    },
+                    {
+                        "id": 5,
+                        "level": "easy",
+                        "question": "According to the health continuum concept:",
+                        "choices": [
+                            "A) Wellness and illness are opposite ends",
+                            "B) A person can have some degree of illness and wellness simultaneously",
+                            "C) Once ill, a person cannot have wellness until completely recovered",
+                            "D) Health is either present or absent, with no middle ground"
+                        ],
+                        "correct": 1,
+                        "keywords": ["health", "continuum", "wellness", "illness", "simultaneously"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... مفهوم الاستمرارية الصحية ينفي فكرة أن الرفاهية والمرض متضادان لأنهما يمكن أن يوجدا في نفس الشخص في درجات متفاوتة. الشخص السليم عادة لديه بعض درجة من المرض، والمريض عادة لديه بعض درجة من الرفاهية. الخيارات الأخرى لا تعبر بشكل صحيح عن هذا المفهوم."
+                    },
+                    {
+                        "id": 6,
+                        "level": "medium",
+                        "question": "The ANA (2004) defined health as:",
+                        "choices": [
+                            "A) A state of complete physical, mental, and social well-being",
+                            "B) A state of being well and using every power to the fullest extent",
+                            "C) An experience expressed in terms of wellness and illness",
+                            "D) A dynamic state where developmental potential is realized"
+                        ],
+                        "correct": 2,
+                        "keywords": ["ANA", "health", "definition", "wellness", "illness"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... الجمعية الأمريكية للممرضين (ANA) عام 2004 عرفت الصحة بأنها \"تجربة يتم التعبير عنها غالبًا من حيث الرفاهية والمرض وقد تحدث في وجود أو غياب المرض أو الإصابة\". هذا التعريف يركز على التجربة الشخصية للصحة بدلاً من تحديدها بشكل صارم."
+                    },
+                    {
+                        "id": 7,
+                        "level": "medium",
+                        "question": "Which of the following is NOT one of the dimensions of wellness mentioned in the lecture?",
+                        "choices": [
+                            "A) Occupational",
+                            "B) Environmental",
+                            "C) Financial",
+                            "D) Spiritual"
+                        ],
+                        "correct": 2,
+                        "keywords": ["wellness", "dimensions", "occupational", "environmental", "spiritual"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... في المحاضرة، تم ذكر 7 أبعاد للرفاهية: الجسدية، الاجتماعية، العاطفية، العقلية، الروحانية، المهنية، والبيئية. البعد المالي لم يذكر كأحد أبعاد الرفاهية في المحاضرة، لذا هو الإجابة الصحيحة."
+                    },
+                    {
+                        "id": 8,
+                        "level": "medium",
+                        "question": "Which dimension of wellness involves the ability to interact successfully with people and within the environment?",
+                        "choices": [
+                            "A) Physical",
+                            "B) Social",
+                            "C) Emotional",
+                            "D) Intellectual"
+                        ],
+                        "correct": 1,
+                        "keywords": ["wellness", "dimension", "social", "interact", "environment"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... البعد الاجتماعي للرفاهية يتعلق بالقدرة على التفاعل بنجاح مع الأشخاص والبيئة المحيطة. البعد الجسدي يتعلق بالقدرة على أداء المهام اليومية، والعاطفي يتعلق بإدارة الضغوط، والعقلي يتعلق بقدرة التعلم واستخدام المعلومات بفعالية."
+                    },
+                    {
+                        "id": 9,
+                        "level": "medium",
+                        "question": "Internal factors affecting health status include:",
+                        "choices": [
+                            "A) Environment, standards of living, family beliefs",
+                            "B) Genetic makeup, emotional factors, lifestyle choices",
+                            "C) Social support networks, family and cultural beliefs",
+                            "D) All of the above"
+                        ],
+                        "correct": 1,
+                        "keywords": ["health", "factors", "internal", "genetic", "emotional", "lifestyle"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... العوامل الداخلية التي تؤثر على الحالة الصحية تشمل: التكوين الجيني، الجنس، العمر (البعد البيولوجي)، والعوامل العاطفية، وخيارات نمط الحياة والمعتقدات الروحانية والدينية (البعد المعرفي). الخيارات الأخرى تمثل عوامل خارجية."
+                    },
+                    {
+                        "id": 10,
+                        "level": "medium",
+                        "question": "External factors affecting health status include:",
+                        "choices": [
+                            "A) Genetic makeup, sex, age",
+                            "B) Emotional factors, self-concept",
+                            "C) Environment, standards of living, family beliefs",
+                            "D) Lifestyle choices, spiritual beliefs"
+                        ],
+                        "correct": 2,
+                        "keywords": ["health", "factors", "external", "environment", "standards", "family"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... العوامل الخارجية التي تؤثر على الحالة الصحية تشمل: البيئة، ومستويات المعيشة (التي تعكس المهنة والدخل والتعليم)، ومعتقدات الأسرة والثقافة، وشبكات الدعم الاجتماعي. الخيارات الأخرى تمثل عوامل داخلية."
+                    },
+                    {
+                        "id": 11,
+                        "level": "hard",
+                        "question": "Which statement best describes the relationship between wellness and illness according to the health continuum concept?",
+                        "choices": [
+                            "A) They are mutually exclusive states",
+                            "B) They exist on opposite ends of a spectrum",
+                            "C) They may occur simultaneously in the same person in varying degrees",
+                            "D) Illness is the complete absence of wellness"
+                        ],
+                        "correct": 2,
+                        "keywords": ["wellness", "illness", "continuum", "simultaneously", "degrees"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... مفهوم الاستمرارية الصحية ينفي فكرة أن الرفاهية والمرض متضادان لأنهما يمكن أن يوجدا في نفس الشخص في درجات متفاوتة. الشخص السليم عادة لديه بعض درجة من المرض، والمريض عادة لديه بعض درجة من الرفاهية. الخيارات الأخرى لا تعبر بشكل صحيح عن هذا المفهوم المعقد."
+                    },
+                    {
+                        "id": 12,
+                        "level": "hard",
+                        "question": "The spiritual dimension of wellness is described as:",
+                        "choices": [
+                            "A) The ability to interact successfully with people",
+                            "B) The belief in some force that serves to unite human beings and provide meaning",
+                            "C) The ability to manage stress and express emotions appropriately",
+                            "D) The ability to learn and use information effectively"
+                        ],
+                        "correct": 1,
+                        "keywords": ["spiritual", "wellness", "dimension", "belief", "meaning", "purpose"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... البعد الروحاني للرفاهية هو الإيمان ببعض القوة (الطبيعة، العلم، الدين، أو قوة عليا) التي تعمل على توحيد البشر وتوفير المعنى والغاية من الحياة. الخيار A يصف البعد الاجتماعي، والخيار C يصف البعد العاطفي، والخيار D يصف البعد العقلي."
+                    },
+                    {
+                        "id": 13,
+                        "level": "hard",
+                        "question": "Which of the following is NOT a characteristic of acute illness?",
+                        "choices": [
+                            "A) Typically characterized by severe symptoms",
+                            "B) Relatively short duration",
+                            "C) Usually lasts for an extended period, 6 months or longer",
+                            "D) Can be contrasted with chronic illness"
+                        ],
+                        "correct": 2,
+                        "keywords": ["acute", "illness", "characteristics", "symptoms", "duration"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... المرض الحاد يتميز عادة بأعراض شديدة ومدة قصيرة نسبياً. الخيار C يصف خصائص المرض المزمن، وليس المرض الحاد. المرض المزمن هو الذي يستمر لفترة طويلة، عادة 6 أشهر أو أكثر، وغالباً مدى الحياة."
+                    },
+                    {
+                        "id": 14,
+                        "level": "hard",
+                        "question": "According to the lecture, disease can be described as:",
+                        "choices": [
+                            "A) A highly personal state where functioning is diminished",
+                            "B) An alteration in body functions resulting in reduced capacities",
+                            "C) Usually associated with illness but may occur independently",
+                            "D) Often expressed in terms of wellness and illness"
+                        ],
+                        "correct": 1,
+                        "keywords": ["disease", "alteration", "body", "functions", "reduction"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... يمكن وصف المرض بأنه تغيير في وظائف الجسم ينتج عنه انخفاض في القدرات أو تقصير في مدى الحياة الطبيعي. الخيار A يصف المرض (illness) وليس المرض (disease)، والخيار C و D يصفان علاقة المرض بالمرض وليس تعريف المرض نفسه."
+                    },
+                    {
+                        "id": 15,
+                        "level": "hard",
+                        "question": "The causation of a disease is called:",
+                        "choices": [
+                            "A) Pathology",
+                            "B) Etiology",
+                            "C) Symptomatology",
+                            "D) Epidemiology"
+                        ],
+                        "correct": 1,
+                        "keywords": ["disease", "causation", "etiology", "origin", "cause"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... سبب المرض يسمى علم أسباب الأمراض (etiology). علم الأمراض (pathology) يدرس تأثير المرض على الأنسجة، وعلم الأعراض (symptomatology) يدرس أعراض الأمراض، وعلم الأوبئة (epidemiology) يدرس انتشار الأمراض في المجتمعات."
+                    }
+                ]
+            },
+            "lecture2": {
+                "title": "Nurse as a Profession",
+                "questions": [
+                    {
+                        "id": 1,
+                        "level": "easy",
+                        "question": "According to Virginia Handerson (1966), nursing is defined as:",
+                        "choices": [
+                            "A) The protection, promotion, and optimization of health",
+                            "B) A unique function that assists individuals in performing activities for health",
+                            "C) An art and science concerned with health promotion",
+                            "D) A helping profession centered on the client"
+                        ],
+                        "correct": 1,
+                        "keywords": ["Handerson", "nursing", "definition", "function", "activities"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... فرجينيا هندرسون عرفت التمريض عام 1966 بأنه \"وظيفة فريدة تساعد الأفراد، سواء كانوا أصحاء أو مرضى، في أداء الأنشطة التي تساهم في الصحة أو تعافيها أو الموت السلمي\". هذا التعريف يركز على مساعدة الأفراد على أداء الأنشطة التي لا يستطيعون القيام بها بمفردهم."
+                    },
+                    {
+                        "id": 2,
+                        "level": "easy",
+                        "question": "Nursing is described as all of the following EXCEPT:",
+                        "choices": [
+                            "A) Caring",
+                            "B) Client centered",
+                            "C) Disease focused",
+                            "D) Holistic"
+                        ],
+                        "correct": 2,
+                        "keywords": ["nursing", "caring", "client", "holistic", "disease"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... التمريض يُوصف بأنه رعاية (caring)، ومركز على العميل (client centered)، وشامل (holistic)، ومعني بالصحة (concerned with health). التمريض ليس مركزًا على المرض فقط (disease focused)، بل يركز على الصحة بشكل عام بما في ذلك الترويج والوقاية والحفاظ عليها."
+                    },
+                    {
+                        "id": 3,
+                        "level": "easy",
+                        "question": "According to the ANA (2010), nursing includes:",
+                        "choices": [
+                            "A) Only the care of sick individuals",
+                            "B) Only the promotion of health",
+                            "C) Advocacy in the care of individuals, families, communities, and populations",
+                            "D) Only work in hospital settings"
+                        ],
+                        "correct": 2,
+                        "keywords": ["ANA", "nursing", "advocacy", "individuals", "communities"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... الجمعية الأمريكية للممرضين (ANA) عام 2010 عرفت التمريض بأنه يشمل الدفاع عن رعاية الأفراد والأسر والمجتمعات والسكان. التمريض لا يقتصر على رعاية المرضى فقط أو الترويج للصحة فقط، بل يشمل كلا الجانبين وأكثر، ولا يقتصر على العمل في المستشفيات فقط."
+                    },
+                    {
+                        "id": 4,
+                        "level": "easy",
+                        "question": "The aims of nursing include all of the following EXCEPT:",
+                        "choices": [
+                            "A) Promote health",
+                            "B) Prevent illness",
+                            "C) Cure all diseases",
+                            "D) Facilitate coping with disability or death"
+                        ],
+                        "correct": 2,
+                        "keywords": ["nursing", "aims", "health", "illness", "disability"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... أهداف التمريض تشمل الترويج للصحة، والوقاية من الأمراض، واستعادة الصحة، وتسهيل التكيف مع الإعاقة أو الموت. علاج جميع الأمراض ليس هدفاً للتمريض، لأن بعض الأمراض لا يمكن علاجها تماماً، والتركيز يكون على إدارة الأعراض وتحسين جودة الحياة."
+                    },
+                    {
+                        "id": 5,
+                        "level": "easy",
+                        "question": "The first nurses were trained by:",
+                        "choices": [
+                            "A) Government institutions",
+                            "B) Religious institutions",
+                            "C) Military organizations",
+                            "D) Universities"
+                        ],
+                        "correct": 1,
+                        "keywords": ["nurses", "training", "history", "religious", "institutions"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... الممرضون الأوائل تم تدريبهم من قبل المؤسسات الدينية لرعاية المرضى. لم تكن الرعاية مبنية على معايير محددة أو تعليم منظم. هذا تطور لاحقاً مع ظهور نماذج تعليم التمريض المنظمة."
+                    },
+                    {
+                        "id": 6,
+                        "level": "medium",
+                        "question": "Florence Nightingale developed a model for independent nursing schools in:",
+                        "choices": [
+                            "A) 1853",
+                            "B) 1873",
+                            "C) 1900",
+                            "D) 1945"
+                        ],
+                        "correct": 1,
+                        "keywords": ["Nightingale", "nursing", "schools", "model", "1873"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... فلورنس نايتنجيل طورت نموذجاً لمدارس التمريض المستقلة في عام 1873. هذه المدارس كانت تهدف إلى تعليم التفكير النقدي، والاهتمام باحتياجات المريض الفردية، واحترام حقوق المريض. هذا التاريخ مهم في تاريخ تطور التمريض كمهنة."
+                    },
+                    {
+                        "id": 7,
+                        "level": "medium",
+                        "question": "During the early 1900s, most graduate nurses were:",
+                        "choices": [
+                            "A) Employed in hospitals",
+                            "B) Privately employed to provide care in the home",
+                            "C) Working in community health settings",
+                            "D) Unemployed"
+                        ],
+                        "correct": 1,
+                        "keywords": ["nurses", "1900s", "employment", "private", "home care"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... في أوائل القرن العشرين، كانت المستشفيات تستخدم طلاب التمريض كعمالة رخيصة، ومعظم الممرضين الخريجين كانوا يعملون بشكل خاص لتقديم الرعاية في المنازل. هذا تغير لاحقاً مع تطور المستشفيات وزيادة الحاجة إلى الممرضين ذوي الخبرة."
+                    },
+                    {
+                        "id": 8,
+                        "level": "medium",
+                        "question": "The development of intensive and coronary care units during the 1950s brought forth:",
+                        "choices": [
+                            "A) More nursing students",
+                            "B) Specialty nursing and advanced practice nurses",
+                            "C) The role of nurse practitioners",
+                            "D) Greater interest in health promotion"
+                        ],
+                        "correct": 1,
+                        "keywords": ["1950s", "intensive", "coronary", "specialty", "advanced practice"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... تطوير وحدات العناية المركزة والعناية التاجية خلال الخمسينيات أدى إلى ظهور التمريض المتخصص والممرضين الممارسين المتقدمين. هذه الوحدات تطلبت مهارات وخبرات متخصصة لم تكن موجودة من قبل، مما أدى إلى تطوير تخصصات جديدة في التمريض."
+                    },
+                    {
+                        "id": 9,
+                        "level": "medium",
+                        "question": "Which of the following is NOT listed as a role for nurses in the lecture?",
+                        "choices": [
+                            "A) Caregiver",
+                            "B) Researcher",
+                            "C) Surgeon",
+                            "D) Educator"
+                        ],
+                        "correct": 2,
+                        "keywords": ["nurse", "roles", "caregiver", "researcher", "educator"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... في المحاضرة، تم ذكر عدة أدوار للممرضين بما في ذلك مقدم الرعاية (caregiver)، والباحث (researcher)، والمعلم (educator)، والقائد (leader)، والمدير (manager)، وغيرها. دور الجراح (surgeon) ليس من أدوار الممرضين المذكورة في المحاضرة، بل هو دور طبي متخصص."
+                    },
+                    {
+                        "id": 10,
+                        "level": "medium",
+                        "question": "A profession is defined as:",
+                        "choices": [
+                            "A) Any job that requires some training",
+                            "B) An occupation that requires extensive education or a calling requiring special knowledge",
+                            "C) A career that pays well",
+                            "D) A job that involves helping others"
+                        ],
+                        "correct": 1,
+                        "keywords": ["profession", "occupation", "education", "knowledge", "special"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... المهنة (profession) تُعرَّف بأنها مهنة تتطلب تعليماً مكثفاً أو دعوة تتطلب معرفة خاصة ومهارة وإعداداً. الخيار A غير دقيق لأن بعض الوظائف تتطلب تدريباً بسيطاً فقط، والخيار C و D يصفان جوانب لبعض المهن لكنهما ليسا تعريفاً شاملاً للمهنة."
+                    },
+                    {
+                        "id": 11,
+                        "level": "hard",
+                        "question": "According to the ANA (2010), nursing encompasses:",
+                        "choices": [
+                            "A) Only autonomous care of individuals",
+                            "B) Only collaborative care of families",
+                            "C) Autonomous and collaborative care of individuals of all ages, families, groups, and communities",
+                            "D) Only care in hospital settings"
+                        ],
+                        "correct": 2,
+                        "keywords": ["ANA", "nursing", "autonomous", "collaborative", "communities"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... الجمعية الأمريكية للممرضين (ANA) عام 2010 عرفت التمريض بأنه يشمل الرعاية المستقلة والتعاونية للأفراد من جميع الأعمار والأسر والمجموعات والمجتمعات، سواء كانوا مرضى أو أصحاء وفي جميع الإعدادات. هذا التعريف شامل ولا يقتصر على الرعاية المستقلة فقط أو التعاونية فقط أو في المستشفيات فقط."
+                    },
+                    {
+                        "id": 12,
+                        "level": "hard",
+                        "question": "Which of the following is NOT listed as a characteristic of a professional nurse?",
+                        "choices": [
+                            "A) Good physical and mental health",
+                            "B) Open minded, cooperative, and responsible",
+                            "C) High income",
+                            "D) Good interpersonal relations"
+                        ],
+                        "correct": 2,
+                        "keywords": ["professional", "nurse", "characteristics", "health", "interpersonal"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... في المحاضرة، تم ذكر عدة خصائص للممرض المحترف بما في ذلك الصحة الجسدية والعقلية الجيدة، وانفتاح الذهن والتعاون والمسؤولية، والعلاقات الشخصية الجيدة. الدخل المرتفع (high income) لم يذكر كخاصية من خصائص الممرض المحترف، حيث أن المهنية لا تتعلق بالدخل بل بالمعرفة والمهارات والسلوكيات."
+                    },
+                    {
+                        "id": 13,
+                        "level": "hard",
+                        "question": "The role of nurse practitioner was created in the United States due to:",
+                        "choices": [
+                            "A) A shortage of physicians serving rural areas",
+                            "B) The need for more hospital administrators",
+                            "C) The desire for nurses to have more authority",
+                            "D) The development of new medical technologies"
+                        ],
+                        "correct": 0,
+                        "keywords": ["nurse", "practitioner", "shortage", "physicians", "rural"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... تم إنشاء دور الممرض الممارس (nurse practitioner) في الولايات المتحدة بسبب نقص الأطباء الذين يخدمون المناطق الريفية، بالإضافة إلى الاهتمام المتزايد بالترويج للصحة والوقاية من الأمراض. هذا الدور يسمح للممرضين بتقديم خدمات صحية متقدمة في المناطق التي يندر فيها وجود الأطباء."
+                    },
+                    {
+                        "id": 14,
+                        "level": "hard",
+                        "question": "Which of the following is NOT a critical attribute for professional nurses mentioned in the lecture?",
+                        "choices": [
+                            "A) Intelligence",
+                            "B) Leadership ability",
+                            "C) Confidence in others and oneself",
+                            "D) Advanced medical degree"
+                        ],
+                        "correct": 3,
+                        "keywords": ["professional", "nurse", "attributes", "intelligence", "leadership"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... في المحاضرة، تم ذكر عدة سمات حرجة للممرضين المحترفين بما في ذلك الذكاء، والقدرة على القيادة، والثقة في الآخرين والنفس. الحصول على درجة طبية متقدمة (advanced medical degree) ليس من السمات الحرجة للممرضين المحترفين المذكورة في المحاضرة، حيث أن التمريض له مسار تعليمي ومهني منفصل عن الطب."
+                    },
+                    {
+                        "id": 15,
+                        "level": "hard",
+                        "question": "The development of the nurse practitioner role:",
+                        "choices": [
+                            "A) Occurred in the 1920s",
+                            "B) Began in the 1960s",
+                            "C) Started in the 1980s",
+                            "D) Is a recent 21st-century development"
+                        ],
+                        "correct": 1,
+                        "keywords": ["nurse", "practitioner", "development", "1960s", "role"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... بدأ تطوير دور الممرض الممارس في الولايات المتحدة في الستينيات. هذا الدور تطور استجابة للحاجة إلى خدمات صحية متقدمة في المناطق التي يندر فيها وجود الأطباء، وزيادة الاهتمام بالترويج للصحة والوقاية من الأمراض. هذا الدور معترف به الآن في بلدان أخرى بالإضافة إلى الولايات المتحدة."
+                    }
+                ]
+            },
+            "lecture3": {
+                "title": "Basic Human Needs",
+                "questions": [
+                    {
+                        "id": 1,
+                        "level": "easy",
+                        "question": "According to Maslow's theory:",
+                        "choices": [
+                            "A) Higher needs must be met before lower needs",
+                            "B) Lower needs must be met before higher needs",
+                            "C) All needs can be pursued simultaneously",
+                            "D) Needs have no particular priority"
+                        ],
+                        "correct": 1,
+                        "keywords": ["Maslow", "theory", "needs", "hierarchy", "priority"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... نظرية ماسلو للهرمية تقول إن الاحتياجات الأدنى يجب أن تُلبى على الأقل جزئياً قبل أن يتمكن الشخص من السعي لتلبية الاحتياجات الأعلى. الاحتياجات لها أولوية معينة، وليست كلها يمكن متابعتها في نفس الوقت."
+                    },
+                    {
+                        "id": 2,
+                        "level": "easy",
+                        "question": "Physiological needs are:",
+                        "choices": [
+                            "A) First-level needs essential for survival",
+                            "B) Second-level needs related to safety",
+                            "C) Third-level needs related to love and belonging",
+                            "D) Fourth-level needs related to self-esteem"
+                        ],
+                        "correct": 0,
+                        "keywords": ["physiological", "needs", "first-level", "survival", "essential"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... الاحتياجات الفسيولوجية هي الاحتياجات من المستوى الأول، وتسمى أيضاً الاحتياجات الأساسية أو الأولية. هذه الاحتياجات ضرورية للبقاء على قيد الحياة، ويجب تلبيتها قبل السعي لتلبية الاحتياجات الأعلى."
+                    },
+                    {
+                        "id": 3,
+                        "level": "easy",
+                        "question": "Which of the following is NOT a physiological need?",
+                        "choices": [
+                            "A) Air",
+                            "B) Food and water",
+                            "C) Self-esteem",
+                            "D) Sleep"
+                        ],
+                        "correct": 2,
+                        "keywords": ["physiological", "needs", "air", "food", "self-esteem"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... الاحتياجات الفسيولوجية تشمل الهواء، والطعام والماء، والنوم، والإخراج، والحفاظ على درجة الحرارة، وغيرها من الاحتياجات الجسدية الأساسية. تقدير الذات (self-esteem) هو احتياج من المستوى الرابع في هرمية ماسلو، وليس احتياجاً فسيولوجياً."
+                    },
+                    {
+                        "id": 4,
+                        "level": "easy",
+                        "question": "Safety and security needs are:",
+                        "choices": [
+                            "A) First-level needs",
+                            "B) Second-level needs",
+                            "C) Third-level needs",
+                            "D) Fourth-level needs"
+                        ],
+                        "correct": 1,
+                        "keywords": ["safety", "security", "needs", "second-level", "protection"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... احتياجات الأمان والأمان هي احتياجات من المستوى الثاني في هرمية ماسلو. هذه الاحتياجات تشمل الحاجة إلى الأمان الجسدي والنفسي، والاستقرار، والحماية، والبنية، والنظام، وتجنب الألم."
+                    },
+                    {
+                        "id": 5,
+                        "level": "easy",
+                        "question": "Love and belonging needs are:",
+                        "choices": [
+                            "A) First-level needs",
+                            "B) Second-level needs",
+                            "C) Third-level needs",
+                            "D) Fourth-level needs"
+                        ],
+                        "correct": 2,
+                        "keywords": ["love", "belonging", "needs", "third-level", "relationships"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... احتياجات الحب والانتماء هي احتياجات من المستوى الثالث في هرمية ماسلو. هذه الاحتياجات تشمل الرغبة في الانتماء إلى مجموعات، وتكوين علاقات ودية، والشعور بالحب والتقدير من الآخرين."
+                    },
+                    {
+                        "id": 6,
+                        "level": "medium",
+                        "question": "Which of the following is a safety and security need?",
+                        "choices": [
+                            "A) Food and water",
+                            "B) Adequate shelter and protection",
+                            "C) Friends and affectionate relationships",
+                            "D) Achievement and recognition"
+                        ],
+                        "correct": 1,
+                        "keywords": ["safety", "security", "needs", "shelter", "protection"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... المأوى الكافي والحماية هي من احتياجات الأمان والأمان (المستوى الثاني). الطعام والماء هي احتياجات فسيولوجية (المستوى الأول)، والأصدقاء والعلاقات الودية هي احتياجات حب وانتماء (المستوى الثالث)، والإنجاز والتقدير هي احتياجات تقدير الذات (المستوى الرابع)."
+                    },
+                    {
+                        "id": 7,
+                        "level": "medium",
+                        "question": "Self-esteem needs involve:",
+                        "choices": [
+                            "A) The desire to belong to groups",
+                            "B) The need for physical safety",
+                            "C) Engagement in activities that bring achievement and recognition",
+                            "D) The realization of one's full potential"
+                        ],
+                        "correct": 2,
+                        "keywords": ["self-esteem", "needs", "achievement", "recognition", "activities"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... احتياجات تقدير الذات (المستوى الرابع) تشمل الانخراط في أنشطة تحقق الإنجاز والتقدير. هذه الاحتياجات تشمل تقدير الذات الناتج عن الكفاءة أو إتقان مهمة، والاهتمام والتقدير الذي يأتي من الآخرين. الخيارات الأخرى تمثل مستويات مختلفة من الاحتياجات في هرمية ماسلو."
+                    },
+                    {
+                        "id": 8,
+                        "level": "medium",
+                        "question": "Self-actualization is:",
+                        "choices": [
+                            "A) The need for food and water",
+                            "B) The need for safety and security",
+                            "C) The need for love and belonging",
+                            "D) The realization of one's full potential"
+                        ],
+                        "correct": 3,
+                        "keywords": ["self-actualization", "potential", "fulfillment", "highest", "level"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... تحقيق الذات هو المستوى الخامس والأعلى في هرمية ماسلو للاحتياجات الإنسانية. إنه إمكانية تحقيق إمكانات الفرد الكاملة من خلال التطور الكامل لقدراته الفريدة. الخيارات الأخرى تمثل مستويات أدنى من الاحتياجات في الهرمية."
+                    },
+                    {
+                        "id": 9,
+                        "level": "medium",
+                        "question": "According to the lecture, illness or risk for illness occurs when:",
+                        "choices": [
+                            "A) People are unable to satisfy one or more basic needs independently",
+                            "B) All needs are met",
+                            "C) Only higher-level needs are unmet",
+                            "D) Only lower-level needs are unmet"
+                        ],
+                        "correct": 0,
+                        "keywords": ["illness", "risk", "needs", "independently", "satisfy"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... وفقاً للمحاضرة، يحدث المرض أو خطر الإصابة بالمرض عندما لا يتمكن الأشخاص من تلبية واحد أو أكثر من احتياجاتهم الأساسية بشكل مستقل. التمريض يحاول إزالة العوائق التي تمنع تلبية هذه الاحتياجات. الخيارات الأخرى لا تصف بشكل صحيح متى يحدث المرض أو خطر الإصابة به."
+                    },
+                    {
+                        "id": 10,
+                        "level": "medium",
+                        "question": "Which of the following is NOT a way to assist patients with physiological needs?",
+                        "choices": [
+                            "A) Making meal time pleasant",
+                            "B) Elevating bed for patients with breathing problems",
+                            "C) Ignoring patient preferences",
+                            "D) Assisting with oxygen therapy"
+                        ],
+                        "correct": 2,
+                        "keywords": ["physiological", "needs", "assist", "patients", "preferences"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... تجاهل تفضيلات المريض ليس طريقة لمساعدة المرضى على تلبية احتياجاتهم الفسيولوجية. الطرق الأخرى المذكورة - جعل وقت الوجبات ممتعاً، ورفع السرير للمرضى الذين يعانون من مشاكل في التنفس، ومساعدة العلاج بالأكسجين - كلها طرق صحيحة لمساعدة المرضى على تلبية احتياجاتهم الفسيولوجية."
+                    },
+                    {
+                        "id": 11,
+                        "level": "hard",
+                        "question": "According to Maslow's theory, \"all needs have a certain priority. Needs of one level must at least partially fulfilled before a person can realize higher needs.\" This principle is applied in:",
+                        "choices": [
+                            "A) Most types of nursing care prioritization",
+                            "B) Only emergency situations",
+                            "C) Only administrative tasks",
+                            "D) Only surgical procedures"
+                        ],
+                        "correct": 0,
+                        "keywords": ["Maslow", "theory", "needs", "priority", "nursing", "care"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... وفقاً للمحاضرة، يتم تحديد أولوية معظم أنواع الرعاية التمريضية باستخدام نفس التسلسل الهرمي للاحتياجات. هذا يعني أن الممرضين يطبقون مبدأ ماسلو في تحديد أولويات الرعاية، وليس فقط في حالات الطوارئ أو المهام الإدارية أو الإجراءات الجراحية."
+                    },
+                    {
+                        "id": 12,
+                        "level": "hard",
+                        "question": "The absence of a basic human need:",
+                        "choices": [
+                            "A) Has no effect on health",
+                            "B) Results in illness",
+                            "C) Always leads to death",
+                            "D) Is not related to nursing care"
+                        ],
+                        "correct": 1,
+                        "keywords": ["basic", "human", "needs", "absence", "illness"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... وفقاً للمحاضرة، يؤدي غياب الاحتياج الإنساني الأساسي إلى المرض. وجود الاحتياجات الأساسية يساعد على منع المرض أو يشير إلى الصحة، وتلبية الاحتياجات الأساسية تستعيد الصحة. الخيارات الأخرى غير صحيحة لأن غياب الاحتياجات الأساسية له تأثير كبير على الصحة وهو مرتبط بالرعاية التمريضية."
+                    },
+                    {
+                        "id": 13,
+                        "level": "hard",
+                        "question": "Which dimension corresponds to love and belonging needs?",
+                        "choices": [
+                            "A) Physical dimension",
+                            "B) Environmental dimension",
+                            "C) Sociocultural dimension",
+                            "D) Emotional dimension"
+                        ],
+                        "correct": 2,
+                        "keywords": ["love", "belonging", "needs", "dimension", "sociocultural"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... البعد الاجتماعي الثقافي (sociocultural dimension) يتوافق مع احتياجات الحب والانتماء. هذا البعد يشمل العلاقات مع الآخرين، والتواصل مع الآخرين، وأنظمة الدعم، والشعور بالانتماء للمجتمع، والشعور بحب الآخرين. البعد الجسدي يتوافق مع الاحتياجات الفسيولوجية، والبعد البيئي مع احتياجات الأمان، والبعد العاطفي مع احتياجات تقدير الذات."
+                    },
+                    {
+                        "id": 14,
+                        "level": "hard",
+                        "question": "Which dimension corresponds to self-actualization needs?",
+                        "choices": [
+                            "A) Physical dimension",
+                            "B) Environmental dimension",
+                            "C) Emotional dimension",
+                            "D) Intellectual and spiritual dimensions"
+                        ],
+                        "correct": 3,
+                        "keywords": ["self-actualization", "needs", "dimension", "intellectual", "spiritual"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... البعد العقلي والروحاني (intellectual and spiritual dimensions) يتوافق مع احتياجات تحقيق الذات. هذا البعد يشمل التفكير، والتعلم، واتخاذ القرارات، والقيم، والمعتقدات، والتحقق، ومساعدة الآخرين. البعد الجسدي يتوافق مع الاحتياجات الفسيولوجية، والبعد البيئي مع احتياجات الأمان، والبعد العاطفي مع احتياجات تقدير الذات."
+                    },
+                    {
+                        "id": 15,
+                        "level": "hard",
+                        "question": "Defense mechanisms are:",
+                        "choices": [
+                            "A) Direct methods of meeting needs",
+                            "B) Conscious acts to deal with unpleasant situations",
+                            "C) Unconscious acts that help a person deal with unpleasant situations",
+                            "D) Only used by mentally ill individuals"
+                        ],
+                        "correct": 2,
+                        "keywords": ["defense", "mechanisms", "unconscious", "unpleasant", "situations"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... آليات الدفاع هي أفعال لا واعية تساعد الشخص على التعامل مع مواقف غير سارة أو سلوك غير مقبول اجتماعياً. إنها طرق غير مباشرة للتعامل مع الاحتياجات وتساعد على تخفيف التوتر. الخيارات الأخرى غير صحيحة لأن آليات الدفاع ليست طرقاً مباشرة، وليست أفعالاً واعية، ولا تقتصر على المرضى العقليين فقط."
+                    }
+                ]
+            },
+            "lecture4": {
+                "title": "Infection Prevention and Control",
+                "questions": [
+                    {
+                        "id": 1,
+                        "level": "easy",
+                        "question": "Healthcare-Associated Infections (HAI) are infections that patients acquire:",
+                        "choices": [
+                            "A) Before admission to a healthcare facility",
+                            "B) During treatment within a healthcare setting",
+                            "C) After discharge from a healthcare facility",
+                            "D) Only in surgical wards"
+                        ],
+                        "correct": 1,
+                        "keywords": ["HAI", "infections", "healthcare", "acquired", "treatment"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... العدوى المرتبطة بالرعاية الصحية (HAI) هي العدوى التي يكتسبها المرضى أثناء تلقي العلاج لحالات أخرى داخل بيئة الرعاية الصحية، وعادة ما تظهر خلال 48 ساعة من الدخول إلى المستشفى. هذه العدوى لا تكتسب قبل الدخول أو بعد الخروج من المستشفى، ولا تقتصر على الأقسام الجراحية فقط."
+                    },
+                    {
+                        "id": 2,
+                        "level": "easy",
+                        "question": "The most common sites of HAIs include all of the following EXCEPT:",
+                        "choices": [
+                            "A) Urinary tract infection",
+                            "B) Surgical site infection",
+                            "C) Common cold",
+                            "D) Bloodstream infection"
+                        ],
+                        "correct": 2,
+                        "keywords": ["HAI", "sites", "urinary", "surgical", "bloodstream"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... أكثر المواقع شيوعاً للعدوى المرتبطة بالرعاية الصحية تشمل عدوى المسالك البولية، وعدوى موقع الجراحة، وعدوى مجرى الدم، والالتهاب الرئوي. الزكام (common cold) ليس من المواقع الشائعة للعدوى المرتبطة بالرعاية الصحية، لأنه عادة ما يكون عدوى فيروسية خفيفة لا تتطلب رعاية صحية متخصصة."
+                    },
+                    {
+                        "id": 3,
+                        "level": "easy",
+                        "question": "Infection control refers to:",
+                        "choices": [
+                            "A) Only the treatment of infections",
+                            "B) Policies and procedures to minimize the risk of spreading infections",
+                            "C) Only hand hygiene practices",
+                            "D) Only the use of antibiotics"
+                        ],
+                        "correct": 1,
+                        "keywords": ["infection", "control", "policies", "procedures", "spreading"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... مكافحة العدوى تشير إلى السياسات والإجراءات المستخدمة لتقليل خطر انتشار العدوى، خاصة في المستشفيات ومرافق الرعاية الصحية. إنها لا تقتصر على علاج العدوى فقط، أو ممارسات النظافة الصحية لليدين فقط، أو استخدام المضادات الحيوية فقط، بل تشمل مجموعة واسعة من الممارسات والإجراءات."
+                    },
+                    {
+                        "id": 4,
+                        "level": "easy",
+                        "question": "An infection is:",
+                        "choices": [
+                            "A) Always caused by viruses",
+                            "B) A disease state resulting from the presence of pathogens",
+                            "C) Only caused by bacteria",
+                            "D) A normal state of health"
+                        ],
+                        "correct": 1,
+                        "keywords": ["infection", "disease", "pathogens", "microorganisms", "state"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... العدوى هي حالة مرضية تنجم عن وجود مسببات الأمراض (الكائنات الدقيقة المسببة للأمراض) في الجسم. العدوى لا تسببها الفيروسات دائماً أو البكتيريا فقط، بل يمكن أن تسببها أنواع مختلفة من الكائنات الدقيقة مثل الفطريات والطفيليات. العدوى ليست حالة صحية طبيعية."
+                    },
+                    {
+                        "id": 5,
+                        "level": "easy",
+                        "question": "The chain of infection consists of:",
+                        "choices": [
+                            "A) Three components",
+                            "B) Four components",
+                            "C) Five components",
+                            "D) Six components"
+                        ],
+                        "correct": 3,
+                        "keywords": ["chain", "infection", "components", "six", "process"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... سلسلة العدوى تتكون من ستة مكونات: العامل المسبب للعدوى، ومخزن العامل، وبوابة الخروج، ونقل العدوى، وبوابة الدخول، والمضيف المستعد. هذه المكونات الستة تعمل معاً في عملية دورية تؤدي إلى حدوث العدوى."
+                    },
+                    {
+                        "id": 6,
+                        "level": "medium",
+                        "question": "Which of the following is NOT an infectious agent?",
+                        "choices": [
+                            "A) Virus",
+                            "B) Bacteria",
+                            "C) Fungi",
+                            "D) Antibiotics"
+                        ],
+                        "correct": 3,
+                        "keywords": ["infectious", "agent", "virus", "bacteria", "fungi"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... العوامل المعدية تشمل الفيروسات، والبكتيريا، والفطريات، والبروتوزوا. المضادات الحيوية (antibiotics) ليست عوامل معدية، بل هي أدوية تستخدم لعلاج العدوى البكتيرية. العوامل المعدية هي الكائنات الدقيقة التي تسبب العدوى، وليست الأدوية المستخدمة لعلاجها."
+                    },
+                    {
+                        "id": 7,
+                        "level": "medium",
+                        "question": "The reservoir for microorganisms is:",
+                        "choices": [
+                            "A) The point of escape for the organism",
+                            "B) The point at which organisms enter a new host",
+                            "C) The natural habitat of the organism",
+                            "D) The mode of transmission"
+                        ],
+                        "correct": 2,
+                        "keywords": ["reservoir", "microorganisms", "habitat", "growth", "multiplication"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... المخزن (reservoir) للكائنات الدقيقة هو موطنها الطبيعي حيث تنمو وتتكاثر. المخازن المحتملة التي تدعم الكائنات الممرضة للبشر تشمل أشخاصاً آخرين، وحيوانات، وتربة، ومياه، وحليب، وأشياء غير حية. الخيارات الأخرى تمثل مكونات أخرى في سلسلة العدوى."
+                    },
+                    {
+                        "id": 8,
+                        "level": "medium",
+                        "question": "The portal of exit is:",
+                        "choices": [
+                            "A) The point of escape for the organism from the reservoir",
+                            "B) The point at which organisms enter a new host",
+                            "C) The natural habitat of the organism",
+                            "D) The mode of transmission"
+                        ],
+                        "correct": 0,
+                        "keywords": ["portal", "exit", "escape", "reservoir", "organism"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... بوابة الخروج (portal of exit) هي نقطة هروب الكائن من المخزن. لا يمكن للكائن أن يمد تأثيره إلا إذا ابتعد عن مخزنه الأصلي. بوابات الخروج الشائعة تشمل الجهاز التنفسي، والجهاز الهضمي، والجهاز البولي التناسلي، والكسور في الجلد، والدم والأنسجة."
+                    },
+                    {
+                        "id": 9,
+                        "level": "medium",
+                        "question": "Direct transmission includes:",
+                        "choices": [
+                            "A) Kissing",
+                            "B) Contaminated objects",
+                            "C) Vectors",
+                            "D) Airborne particles"
+                        ],
+                        "correct": 0,
+                        "keywords": ["direct", "transmission", "kissing", "touching", "contact"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... النقل المباشر يشمل التلامس المباشر مثل التقبيل، واللمس، والعلاقة الجنسية. النقل غير المباشر يشمل الأشياء الملوثة، والنواقل، والجسيمات المحمولة في الهواء. النقل المباشر يتطلب تلامساً مباشراً بين المصدر والمضيف الجديد."
+                    },
+                    {
+                        "id": 10,
+                        "level": "medium",
+                        "question": "Factors affecting susceptibility to infection include:",
+                        "choices": [
+                            "A) Age, nutrition, stress level",
+                            "B) Only age",
+                            "C) Only nutrition",
+                            "D) Only stress level"
+                        ],
+                        "correct": 0,
+                        "keywords": ["susceptibility", "infection", "factors", "age", "nutrition"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... العوامل التي تؤثر على القابلية للإصابة بالعدوى تشمل العمر، والتغذية، ومستوى الضغط، واستخدام الأجهزة الغازية، والأمراض المزمنة، وبعض الأدوية، والجراحة. هذه العوامل تعمل معاً لزيادة أو تقليل قابلية الشخص للإصابة بالعدوى، ولا تقتصر على عامل واحد فقط."
+                    },
+                    {
+                        "id": 11,
+                        "level": "hard",
+                        "question": "Which of the following is NOT a principle of infection control?",
+                        "choices": [
+                            "A) Standard infection control precautions",
+                            "B) Waste management",
+                            "C) Asepsis precautions",
+                            "D) Ignoring patient safety"
+                        ],
+                        "correct": 3,
+                        "keywords": ["infection", "control", "principles", "precautions", "safety"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... مبادئ مكافحة العدوى تشمل احتياطات مكافحة العدوى القياسية، وإدارة النفايات، واحتياطات التعقيم. تجاهل سلامة المريض ليس مبدأ من مبادئ مكافحة العدوى، بل هو عكس ما تهدف إليه هذه المبادئ. سلامة المريض هي أحد الأهداف الرئيسية لمكافحة العدوى."
+                    },
+                    {
+                        "id": 12,
+                        "level": "hard",
+                        "question": "Standard infection control precautions include:",
+                        "choices": [
+                            "A) Only hand hygiene",
+                            "B) Only personal protective equipment",
+                            "C) Nine elements including hand hygiene, PPE, and environmental control",
+                            "D) Only patient placement"
+                        ],
+                        "correct": 2,
+                        "keywords": ["standard", "precautions", "hand", "hygiene", "PPE"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... احتياطات مكافحة العدوى القياسية تشمل 9 عناصر: النظافة الصحية لليدين، والمعدات الوقائية الشخصية، والوقاية من التعرض المهني، وإدارة انسكاب الدم والسوائل الجسدية، وإدارة معدات الرعاية، والرقابة البيئية، والتخلص الآمن من النفايات بما في ذلك الأدوات الحادة، والتعامل الآمن والنقل ومعالجة البياض، وتحديد مكان المريض."
+                    },
+                    {
+                        "id": 13,
+                        "level": "hard",
+                        "question": "Critical items that enter sterile tissue or vascular system require:",
+                        "choices": [
+                            "A) Cleaning only",
+                            "B) Disinfection",
+                            "C) Sterilization",
+                            "D) No special processing"
+                        ],
+                        "correct": 2,
+                        "keywords": ["critical", "items", "sterile", "tissue", "sterilization"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... المواد الحرجة التي تدخل الأنسجة المعقمة أو الجهاز الوعائي تتطلب التعقيم (sterilization) الذي يدمر جميع الكائنات الدقيقة بما في ذلك البكتيريا الحالة للجراثيم. التنظيف فقط كافٍ للمواد غير الحرجة، والتعقيم كافٍ للمواد شبه الحرجة، لكن المواد الحرجة تتطلب تعقيماً كاملاً."
+                    },
+                    {
+                        "id": 14,
+                        "level": "hard",
+                        "question": "Which of the following is a semi-critical item?",
+                        "choices": [
+                            "A) Surgical instruments",
+                            "B) Urinary catheters",
+                            "C) Gastrointestinal endoscopes",
+                            "D) Blood pressure cuffs"
+                        ],
+                        "correct": 2,
+                        "keywords": ["semi-critical", "items", "endoscopes", "disinfection", "mucous"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... المواد شبه الحرجة هي التي تلامس الجلد غير السليم أو الأغشية المخاطية وتقدم أيضاً مخاطر. التعقيم يدمر جميع الكائنات الممرضة باستثناء البكتيريا الحالة للجراثيم. المناظير الهضمية هي مثال على المواد شبه الحرجة. الأدوات الجراحية والقساطر البولية هي مواد حرجة تتطلب تعقيماً، وأربطة ضغط الدم هي مواد غير حرجة تتطلب تنظيفاً فقط."
+                    },
+                    {
+                        "id": 15,
+                        "level": "hard",
+                        "question": "Medical asepsis is:",
+                        "choices": [
+                            "A) Practices that eliminate all microorganisms and spores",
+                            "B) Practices that prevent cross-infection from one patient to another",
+                            "C) Only hand hygiene",
+                            "D) Only the use of antibiotics"
+                        ],
+                        "correct": 1,
+                        "keywords": ["medical", "asepsis", "cross-infection", "clean", "technique"],
+                        "explanation": "💡 تعالى نفهمها ببساطة... التعقيم الطبي (medical asepsis) هو الممارسات التي تمنع العدوى المتقاطعة من مريض إلى آخر، بما في ذلك العدوى المعدية. يُعرف أيضاً بالتقنية النظيفة. التعقيم الجراحي (surgical asepsis) هو الممارسات التي تزيل جميع الكائنات الدقيقة والجراثيم من جسم أو منطقة. التعقيم الطبي لا يقتصر على النظافة الصحية لليدين فقط أو استخدام المضادات الحيوية فقط."
+                    }
+                ]
+            }
+        };
+
+        // Application state
+        const appState = {
+            currentPage: 'home',
+            currentLecture: null,
+            userAnswers: {},
+            timer: null,
+            timeRemaining: 900, // 15 minutes in seconds
+            timerInterval: null
+        };
+
+        // DOM elements
+        const homePage = document.getElementById('homePage');
+        const examPage = document.getElementById('examPage');
+        const resultsPage = document.getElementById('resultsPage');
+        const lectureGrid = document.getElementById('lectureGrid');
+        const examTitle = document.getElementById('examTitle');
+        const timer = document.getElementById('timer');
+        const progressBar = document.getElementById('progressBar');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const resultsTitle = document.getElementById('resultsTitle');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const messageDisplay = document.getElementById('messageDisplay');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // Event listeners
+        document.getElementById('backToHomeBtn').addEventListener('click', () => navigateTo('home'));
+        document.getElementById('finishExamBtn').addEventListener('click', finishExam);
+        document.getElementById('retakeExamBtn').addEventListener('click', retakeExam);
+        document.getElementById('backToHomeFromResultsBtn').addEventListener('click', () => navigateTo('home'));
+
+        // Initialize the app
+        function init() {
+            renderLectureCards();
+        }
+
+        // Render lecture cards on the home page
+        function renderLectureCards() {
+            lectureGrid.innerHTML = '';
+            
+            Object.keys(examData).forEach(lectureKey => {
+                const lecture = examData[lectureKey];
+                const card = document.createElement('div');
+                card.className = 'lecture-card';
+                card.innerHTML = `
+                    <h3>${lecture.title}</h3>
+                    <p>15 Questions: 5 Easy, 5 Medium, 5 Hard</p>
+                `;
+                card.addEventListener('click', () => startExam(lectureKey));
+                lectureGrid.appendChild(card);
+            });
+        }
+
+        // Start an exam for a specific lecture
+        function startExam(lectureKey) {
+            appState.currentLecture = lectureKey;
+            appState.userAnswers = {};
+            appState.timeRemaining = 900; // Reset timer to 15 minutes
+            
+            const lecture = examData[lectureKey];
+            examTitle.textContent = lecture.title;
+            
+            renderQuestions(lecture.questions);
+            startTimer();
+            navigateTo('exam');
+        }
+
+        // Render questions for the exam
+        function renderQuestions(questions) {
+            questionsContainer.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+                
+                const difficultyClass = `difficulty-${question.level}`;
+                const difficultyLabel = question.level.charAt(0).toUpperCase() + question.level.slice(1);
+                const difficultyEmoji = question.level === 'easy' ? '🟢' : question.level === 'medium' ? '🟡' : '🔴';
+                
+                questionCard.innerHTML = `
+                    <div class="question-header">
+                        <span>Question ${index + 1}</span>
+                        <span class="${difficultyClass}">${difficultyEmoji} ${difficultyLabel}</span>
+                    </div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="choices">
+                        ${question.choices.map((choice, choiceIndex) => `
+                            <label class="choice">
+                                <input type="radio" name="question-${question.id}" value="${choiceIndex}">
+                                <span>${choice}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionCard);
+            });
+        }
+
+        // Start the exam timer
+        function startTimer() {
+            clearInterval(appState.timerInterval);
+            
+            appState.timerInterval = setInterval(() => {
+                appState.timeRemaining--;
+                updateTimerDisplay();
+                
+                if (appState.timeRemaining <= 0) {
+                    clearInterval(appState.timerInterval);
+                    finishExam();
+                }
+            }, 1000);
+            
+            updateTimerDisplay();
+        }
+
+        // Update the timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(appState.timeRemaining / 60);
+            const seconds = appState.timeRemaining % 60;
+            timer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Add warning class when less than 3 minutes
+            if (appState.timeRemaining < 180) {
+                timer.classList.add('warning');
+            } else {
+                timer.classList.remove('warning');
+            }
+            
+            // Update progress bar
+            const progressPercentage = (appState.timeRemaining / 900) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        // Finish the exam and show results
+        function finishExam() {
+            clearInterval(appState.timerInterval);
+            
+            // Collect user answers
+            const questions = examData[appState.currentLecture].questions;
+            questions.forEach(question => {
+                const selectedInput = document.querySelector(`input[name="question-${question.id}"]:checked`);
+                if (selectedInput) {
+                    appState.userAnswers[question.id] = parseInt(selectedInput.value);
+                }
+            });
+            
+            // Calculate score
+            let correctCount = 0;
+            questions.forEach(question => {
+                if (appState.userAnswers[question.id] === question.correct) {
+                    correctCount++;
+                }
+            });
+            
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            
+            // Show results
+            showResults(correctCount, percentage);
+            navigateTo('results');
+        }
+
+        // Show the results page
+        function showResults(correctCount, percentage) {
+            const lecture = examData[appState.currentLecture];
+            resultsTitle.textContent = lecture.title;
+            scoreDisplay.textContent = `Your Score: ${correctCount}/15 – ${percentage}%`;
+            
+            // Set motivational message based on score
+            let message = '';
+            if (percentage >= 90) {
+                message = 'Excellent work! You have mastered this topic!';
+            } else if (percentage >= 70) {
+                message = 'Good job! You have a solid understanding of this topic.';
+            } else if (percentage >= 50) {
+                message = 'Not bad! With a bit more practice, you\'ll improve significantly.';
+            } else {
+                message = 'Keep studying! Review the material and try again.';
+            }
+            messageDisplay.textContent = message;
+            
+            // Render results for each question
+            resultsContainer.innerHTML = '';
+            lecture.questions.forEach((question, index) => {
+                const userAnswer = appState.userAnswers[question.id];
+                const isCorrect = userAnswer === question.correct;
+                
+                const resultQuestion = document.createElement('div');
+                resultQuestion.className = 'result-question';
+                
+                const difficultyClass = `difficulty-${question.level}`;
+                const difficultyLabel = question.level.charAt(0).toUpperCase() + question.level.slice(1);
+                const difficultyEmoji = question.level === 'easy' ? '🟢' : question.level === 'medium' ? '🟡' : '🔴';
+                
+                // Highlight keywords in the question
+                let highlightedQuestion = question.question;
+                question.keywords.forEach(keyword => {
+                    const regex = new RegExp(`\\b${keyword}\\b`, 'gi');
+                    highlightedQuestion = highlightedQuestion.replace(regex, `<span class="keyword">${keyword}</span>`);
+                });
+                
+                resultQuestion.innerHTML = `
+                    <div class="result-question-header">
+                        <span>Question ${index + 1}</span>
+                        <span class="${difficultyClass}">${difficultyEmoji} ${difficultyLabel}</span>
+                    </div>
+                    <div class="result-question-text">${highlightedQuestion}</div>
+                    <div class="result-choices">
+                        ${question.choices.map((choice, choiceIndex) => {
+                            let className = 'result-choice';
+                            if (choiceIndex === question.correct) {
+                                className += ' correct';
+                            } else if (choiceIndex === userAnswer && !isCorrect) {
+                                className += ' incorrect';
+                            }
+                            
+                            return `<div class="${className}">${choice}</div>`;
+                        }).join('')}
+                    </div>
+                    <div class="explanation">${question.explanation}</div>
+                `;
+                
+                resultsContainer.appendChild(resultQuestion);
+            });
+        }
+
+        // Retake the current exam
+        function retakeExam() {
+            startExam(appState.currentLecture);
+        }
+
+        // Navigate to a specific page
+        function navigateTo(page) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            
+            // Show the selected page
+            document.getElementById(`${page}Page`).classList.add('active');
+            
+            appState.currentPage = page;
+        }
+
+        // Initialize the application when DOM is ready
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
